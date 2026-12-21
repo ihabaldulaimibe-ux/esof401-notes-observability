@@ -13,6 +13,7 @@ scrape_configs:
       - targets: ["notes-api:3000"]
         labels:
           app: notes-api
+          student: "Ihab Luay ALDULAIMI (20222022817)"   # shows on every series and target
 
   # Prometheus watching itself (useful to check that scraping works)
   - job_name: prometheus

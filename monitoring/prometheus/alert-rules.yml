@@ -9,6 +9,7 @@ groups:
         for: 30s
         labels:
           severity: warning
+          student: "Ihab Luay ALDULAIMI (20222022817)"
         annotations:
           summary: "Notes API error rate above 5%"
           description: "{{ $value | humanizePercentage }} of requests failed in the last minute."
@@ -20,6 +21,7 @@ groups:
         for: 1m
         labels:
           severity: warning
+          student: "Ihab Luay ALDULAIMI (20222022817)"
         annotations:
           summary: "Notes API p95 response time above 1 s"
 
@@ -29,5 +31,6 @@ groups:
         for: 30s
         labels:
           severity: critical
+          student: "Ihab Luay ALDULAIMI (20222022817)"
         annotations:
           summary: "Notes API is down"
