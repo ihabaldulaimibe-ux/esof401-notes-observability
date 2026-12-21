@@ -75,6 +75,11 @@ jobs:
           IMAGE=$(echo "$IMAGE_NAME" | tr '[:upper:]' '[:lower:]')
           docker tag notes-api:ci "$IMAGE:latest"
           docker tag notes-api:ci "$IMAGE:${GITHUB_SHA::7}"
-          docker push "$IMAGE:latest"
-          docker push "$IMAGE:${GITHUB_SHA::7}"
-          echo "### Pushed \`$IMAGE:${GITHUB_SHA::7}\`" >> "$GITHUB_STEP_SUMMARY"
+          # keep the registry's answer in the run summary, so a failure can be read without opening the logs
+          for TAG in latest "${GITHUB_SHA::7}"; do
+            if ! docker push "$IMAGE:$TAG" > push.log 2>&1; then
+              { echo "### Push of \`$IMAGE:$TAG\` failed"; echo '```'; tail -n 15 push.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+              cat push.log; exit 1
+            fi
+          done
+          echo "### Pushed \`$IMAGE:latest\` and \`$IMAGE:${GITHUB_SHA::7}\`" >> "$GITHUB_STEP_SUMMARY"
