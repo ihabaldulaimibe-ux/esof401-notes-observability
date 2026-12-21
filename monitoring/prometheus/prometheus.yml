@@ -1,0 +1,20 @@
+global:
+  scrape_interval: 5s        # ask every target for fresh metrics every 5 seconds
+  evaluation_interval: 5s    # check the alert rules just as often
+
+rule_files:
+  - /etc/prometheus/alert-rules.yml
+
+scrape_configs:
+  # the Notes API container, reached by its service name on the compose network
+  - job_name: notes-api
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["notes-api:3000"]
+        labels:
+          app: notes-api
+
+  # Prometheus watching itself (useful to check that scraping works)
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

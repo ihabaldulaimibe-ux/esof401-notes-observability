@@ -1,0 +1,23 @@
+{
+  "name": "notes-api",
+  "version": "1.0.0",
+  "description": "Small notes API used to practise packaging, CI/CD and observability (ESOF401 final assignment)",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test",
+    "lint": "node --check src/server.js && node --check src/app.js && node --check src/store.js && node --check src/logger.js && node --check src/metrics.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "author": "Ihab Luay ALDULAIMI (20222022817)",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.1.0",
+    "pino": "^9.7.0",
+    "prom-client": "^15.1.3"
+  }
+}

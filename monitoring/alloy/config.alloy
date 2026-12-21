@@ -1,0 +1,57 @@
+// Grafana Alloy: reads the Notes API container logs from Docker and pushes them to Loki.
+// (Alloy replaces Promtail, which Grafana no longer develops.)
+
+// 1. Find running containers through the Docker socket.
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+// 2. Keep only containers labelled logging=loki and turn Docker metadata into Loki labels.
+discovery.relabel "notes" {
+  targets = discovery.docker.containers.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_label_logging"]
+    regex         = "loki"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+}
+
+// 3. Tail the logs of those containers.
+loki.source.docker "notes" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.notes.output
+  forward_to = [loki.process.json.receiver]
+}
+
+// 4. The app writes JSON: read the "level" field and make it a label,
+//    so Grafana can filter with {service="notes-api", level="error"}.
+loki.process "json" {
+  stage.json {
+    expressions = { level = "level", ts = "time" }
+  }
+  stage.labels {
+    values = { level = "" }
+  }
+  stage.timestamp {
+    source = "ts"
+    format = "RFC3339Nano"
+  }
+  forward_to = [loki.write.local.receiver]
+}
+
+// 5. Send to Loki.
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

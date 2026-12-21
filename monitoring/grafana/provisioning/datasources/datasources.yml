@@ -1,0 +1,18 @@
+# Grafana reads this file at start-up, so the data sources exist without any clicking.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy              # Grafana's server calls Prometheus, not the browser
+    url: http://prometheus:9090
+    isDefault: true
+    jsonData:
+      timeInterval: 5s         # matches the scrape interval
+
+  - name: Loki
+    uid: loki
+    type: loki
+    access: proxy
+    url: http://loki:3100

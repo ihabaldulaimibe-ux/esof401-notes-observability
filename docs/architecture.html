@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notes API architecture</title>
+<!-- Source of docs/architecture.png. Open in a browser and take a 1600x900 screenshot to regenerate. -->
+<style>
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #fff; }
+  svg text { font-family: "Segoe UI", Arial, sans-serif; }
+</style>
+</head>
+<body>
+<svg width="1600" height="860" viewBox="0 0 1600 860" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#334155"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e8590c"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2b8a3e"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1971c2"/></marker>
+  </defs>
+
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#0f172a">Notes API - packaging, CI/CD and observability</text>
+  <text x="40" y="84" font-size="18" fill="#64748b">Ihab Luay ALDULAIMI · 20222022817 · ESOF401 Final Assignment</text>
+
+  <!-- CI/CD lane -->
+  <rect x="40" y="120" width="1520" height="190" rx="16" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="62" y="152" font-size="16" font-weight="700" fill="#475569" letter-spacing="1">DEPLOYMENT (CI/CD) · GitHub Actions</text>
+  <g font-size="17">
+    <rect x="70" y="180" width="200" height="90" rx="12" fill="#fff" stroke="#334155" stroke-width="2"/>
+    <text x="170" y="218" text-anchor="middle" font-weight="700">Developer</text>
+    <text x="170" y="244" text-anchor="middle" fill="#64748b" font-size="15">git push to main</text>
+
+    <rect x="340" y="180" width="200" height="90" rx="12" fill="#fff" stroke="#334155" stroke-width="2"/>
+    <text x="440" y="218" text-anchor="middle" font-weight="700">GitHub repo</text>
+    <text x="440" y="244" text-anchor="middle" fill="#64748b" font-size="15">code + all configs</text>
+
+    <rect x="610" y="170" width="640" height="110" rx="12" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/>
+    <text x="930" y="196" text-anchor="middle" font-weight="700" fill="#1971c2">.github/workflows/ci-cd.yml</text>
+    <g font-size="15">
+      <rect x="630" y="210" width="130" height="52" rx="8" fill="#fff" stroke="#1971c2"/><text x="695" y="241" text-anchor="middle">1 Build</text>
+      <rect x="785" y="210" width="130" height="52" rx="8" fill="#fff" stroke="#1971c2"/><text x="850" y="241" text-anchor="middle">2 Test</text>
+      <rect x="940" y="210" width="140" height="52" rx="8" fill="#fff" stroke="#1971c2"/><text x="1010" y="233" text-anchor="middle">3 Package</text><text x="1010" y="252" text-anchor="middle" fill="#64748b" font-size="13">docker build + smoke</text>
+      <rect x="1105" y="210" width="130" height="52" rx="8" fill="#fff" stroke="#1971c2"/><text x="1170" y="241" text-anchor="middle">4 Push</text>
+    </g>
+    <rect x="1310" y="180" width="220" height="90" rx="12" fill="#fff" stroke="#334155" stroke-width="2"/>
+    <text x="1420" y="218" text-anchor="middle" font-weight="700">GHCR</text>
+    <text x="1420" y="244" text-anchor="middle" fill="#64748b" font-size="15">image :latest, :sha</text>
+  </g>
+  <path d="M270 225H335" stroke="#334155" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M540 225H605" stroke="#334155" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M760 236H780" stroke="#1971c2" stroke-width="2" marker-end="url(#ab)"/><path d="M915 236H935" stroke="#1971c2" stroke-width="2" marker-end="url(#ab)"/><path d="M1080 236H1100" stroke="#1971c2" stroke-width="2" marker-end="url(#ab)"/>
+  <path d="M1250 225H1305" stroke="#334155" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <!-- Runtime lane -->
+  <rect x="40" y="340" width="1520" height="490" rx="16" fill="#fff7ed" stroke="#fdba74"/>
+  <text x="62" y="372" font-size="16" font-weight="700" fill="#c2410c" letter-spacing="1">RUNTIME · docker compose up (one Docker network)</text>
+
+  <g font-size="17">
+    <rect x="70" y="520" width="190" height="110" rx="12" fill="#fff" stroke="#334155" stroke-width="2"/>
+    <text x="165" y="562" text-anchor="middle" font-weight="700">User / traffic</text>
+    <text x="165" y="588" text-anchor="middle" fill="#64748b" font-size="15">curl, browser,</text>
+    <text x="165" y="608" text-anchor="middle" fill="#64748b" font-size="15">scripts/traffic.js</text>
+
+    <rect x="340" y="480" width="300" height="190" rx="14" fill="#fff" stroke="#e8590c" stroke-width="3"/>
+    <text x="490" y="516" text-anchor="middle" font-weight="700" font-size="20">notes-api container</text>
+    <text x="490" y="542" text-anchor="middle" fill="#64748b" font-size="15">Node.js 22 + Express (Dockerfile)</text>
+    <g font-size="15" fill="#334155">
+      <text x="365" y="578">/notes  (GET, POST, GET :id, DELETE :id)</text>
+      <text x="365" y="604">/health  (Docker HEALTHCHECK)</text>
+      <text x="365" y="630">/metrics  (prom-client)</text>
+      <text x="365" y="656">stdout: JSON logs (pino)</text>
+    </g>
+
+    <rect x="780" y="400" width="250" height="110" rx="12" fill="#fff" stroke="#e8590c" stroke-width="2"/>
+    <text x="905" y="442" text-anchor="middle" font-weight="700">Prometheus</text>
+    <text x="905" y="468" text-anchor="middle" fill="#64748b" font-size="15">scrapes every 5 s</text>
+    <text x="905" y="490" text-anchor="middle" fill="#64748b" font-size="15">+ 3 alert rules</text>
+
+    <rect x="780" y="640" width="250" height="110" rx="12" fill="#fff" stroke="#2b8a3e" stroke-width="2"/>
+    <text x="905" y="682" text-anchor="middle" font-weight="700">Grafana Alloy</text>
+    <text x="905" y="708" text-anchor="middle" fill="#64748b" font-size="15">reads container logs,</text>
+    <text x="905" y="730" text-anchor="middle" fill="#64748b" font-size="15">level -> label</text>
+
+    <rect x="1110" y="640" width="200" height="110" rx="12" fill="#fff" stroke="#2b8a3e" stroke-width="2"/>
+    <text x="1210" y="682" text-anchor="middle" font-weight="700">Loki</text>
+    <text x="1210" y="708" text-anchor="middle" fill="#64748b" font-size="15">stores and indexes</text>
+    <text x="1210" y="730" text-anchor="middle" fill="#64748b" font-size="15">logs by label</text>
+
+    <rect x="1330" y="470" width="210" height="150" rx="14" fill="#fff" stroke="#334155" stroke-width="3"/>
+    <text x="1435" y="510" text-anchor="middle" font-weight="700" font-size="20">Grafana</text>
+    <text x="1435" y="538" text-anchor="middle" fill="#64748b" font-size="15">dashboard "Notes API"</text>
+    <text x="1435" y="562" text-anchor="middle" fill="#64748b" font-size="15">metrics panels +</text>
+    <text x="1435" y="584" text-anchor="middle" fill="#64748b" font-size="15">log panel by level</text>
+  </g>
+
+  <!-- flows -->
+  <path d="M260 575H335" stroke="#334155" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="270" y="565" font-size="14" fill="#334155">HTTP</text>
+
+  <path d="M640 520C700 520 710 455 775 455" fill="none" stroke="#e8590c" stroke-width="2.5" marker-end="url(#ao)"/>
+  <text x="650" y="552" font-size="14" fill="#e8590c">GET /metrics (pull)</text>
+
+  <path d="M640 640C700 640 710 695 775 695" fill="none" stroke="#2b8a3e" stroke-width="2.5" marker-end="url(#ag)"/>
+  <text x="650" y="622" font-size="14" fill="#2b8a3e">stdout via Docker socket</text>
+
+  <path d="M1030 695H1105" stroke="#2b8a3e" stroke-width="2.5" marker-end="url(#ag)"/>
+  <text x="1036" y="684" font-size="14" fill="#2b8a3e">push</text>
+
+  <path d="M1030 455C1200 455 1220 520 1325 520" fill="none" stroke="#e8590c" stroke-width="2.5" marker-end="url(#ao)"/>
+  <text x="1110" y="448" font-size="14" fill="#e8590c">PromQL queries</text>
+
+  <path d="M1310 690C1360 690 1380 660 1400 625" fill="none" stroke="#2b8a3e" stroke-width="2.5" marker-end="url(#ag)"/>
+  <text x="1318" y="710" font-size="14" fill="#2b8a3e">LogQL queries</text>
+
+  <path d="M1420 270V326H600V475" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+  <text x="760" y="320" font-size="14" fill="#334155">the same image can be pulled and run anywhere (docker pull)</text>
+
+  <!-- legend -->
+  <g font-size="15">
+    <rect x="70" y="790" width="18" height="6" fill="#e8590c"/><text x="96" y="798">metrics</text>
+    <rect x="190" y="790" width="18" height="6" fill="#2b8a3e"/><text x="216" y="798">logs</text>
+    <rect x="290" y="790" width="18" height="6" fill="#1971c2"/><text x="316" y="798">pipeline stages</text>
+    <rect x="460" y="790" width="18" height="6" fill="#334155"/><text x="486" y="798">code / requests</text>
+  </g>
+</svg>
+</body>
+</html>

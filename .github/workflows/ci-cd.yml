@@ -1,0 +1,80 @@
+# CI/CD for the Notes API: build -> test -> package (Docker image) -> smoke test -> push to GHCR.
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:            # allows a manual run from the Actions tab
+
+env:
+  IMAGE_NAME: ghcr.io/${{ github.repository }}
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies (exact versions from package-lock.json)
+        run: npm ci
+      - name: Syntax check
+        run: npm run lint
+      - name: Validate docker-compose.yml
+        run: docker compose config --quiet
+
+  test:
+    name: Test
+    needs: build                # runs only if Build succeeded
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run automated tests
+        run: npm test
+
+  package:
+    name: Package (Docker image)
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write           # needed to push to GitHub Container Registry
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build -t notes-api:ci .
+      - name: Smoke test the container
+        run: |
+          docker run -d --name notes-api -p 3000:3000 notes-api:ci
+          for i in $(seq 1 20); do
+            if curl -fs http://localhost:3000/health; then echo; echo "health check passed"; break; fi
+            sleep 1
+          done
+          curl -fs http://localhost:3000/health > /dev/null
+          docker logs notes-api
+      - name: Log in to GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}   # temporary token from GitHub, never stored in the repo
+      - name: Push the image (tags: latest and commit SHA)
+        if: github.event_name != 'pull_request'
+        run: |
+          IMAGE=$(echo "$IMAGE_NAME" | tr '[:upper:]' '[:lower:]')
+          docker tag notes-api:ci "$IMAGE:latest"
+          docker tag notes-api:ci "$IMAGE:${GITHUB_SHA::7}"
+          docker push "$IMAGE:latest"
+          docker push "$IMAGE:${GITHUB_SHA::7}"
+          echo "### Pushed \`$IMAGE:${GITHUB_SHA::7}\`" >> "$GITHUB_STEP_SUMMARY"
